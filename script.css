@@ -1,0 +1,119 @@
+/* =========================
+   PREMIUM DARK THEME
+   ========================= */
+body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+}
+
+/* Moving Gradient Background */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(-45deg, #00f7ff, #007bff, #ff00f7, #ff0055);
+    background-size: 400% 400%;
+    z-index: -1;
+    animation: moveBG 10s infinite;
+    opacity: 0.15;
+}
+
+@keyframes moveBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* -------------------------
+   TOP CARDS (Neon + Glow)
+   ------------------------- */
+.card {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    border-radius: 16px;
+    margin: 12px;
+    text-align: center;
+    border: 1px solid #222;
+    box-shadow: 0 0 15px #00f7ff55;
+    backdrop-filter: blur(10px);
+    animation: neonPulse 2.5s infinite alternate;
+}
+
+@keyframes neonPulse {
+    from { box-shadow: 0 0 10px #00f7ff44; }
+    to   { box-shadow: 0 0 25px #00f7ffcc; }
+}
+
+/* Speedometer */
+#speed {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* Start Button */
+#startBtn {
+    background: #00f7ff;
+    border: none;
+    padding: 18px 50px;
+    border-radius: 40px;
+    font-size: 22px;
+    color: #000;
+    margin: 15px auto;
+    display: block;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#startBtn:hover {
+    transform: scale(1.1);
+}
+
+/* -----------------------
+   LOADING SCREEN
+   ----------------------- */
+#loader {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 99999;
+}
+
+.loader-circle {
+    width: 80px; height: 80px;
+    border: 5px solid #00f7ff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: loadSpin 1s infinite linear;
+}
+
+@keyframes loadSpin {
+    to { transform: rotate(360deg); }
+}
+
+#loader-text {
+    margin-top: 12px;
+    font-size: 20px;
+    opacity: 0.8;
+}
+
+/* -----------------------
+   GRAPH
+   ----------------------- */
+#graph {
+    width: 100%;
+    height: 250px;
+    margin-top: 20px;
+}

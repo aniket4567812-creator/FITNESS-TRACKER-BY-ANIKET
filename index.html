@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FITNESS TRACKER BY ANIKET — Made by Aniket Chaudhary © 2025</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+  /* ====================================================
+     FULL single-file stylesheet
+     - Mobile-first
+     - Dark theme, moving gradient
+     - Glass cards, smooth shadows, animations
+     - Map card height fixed: 350px
+     ==================================================== */
+
+  :root{
+    --bg-1: #030317;
+    --bg-2: #071233;
+    --glass-1: rgba(255,255,255,0.03);
+    --glass-2: rgba(255,255,255,0.01);
+    --muted: rgba(255,255,255,0.9);
+    --accent-cyan: #00e0ff;
+    --accent-purple: #8a2be2;
+    --accent-orange: #ff6a00;
+    --highlight: #ffeb3b;
+    --card-radius: 14px;
+    --shadow-1: 0 12px 40px rgba(0,0,0,0.6);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Arial;color:var(--muted);-webkit-font-smoothing:antialiased}
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:stretch;
+    justify-content:center;
+    padding:18px;
+    background:
+      radial-gradient(900px 500px at 10% 15%, rgba(0,224,255,0.04), transparent),
+      radial-gradient(700px 350px at 90% 80%, rgba(255,106,0,0.03), transparent),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    overflow:auto;
+  }
+
+  /* animated floating background (subtle) */
+  .bg-anim {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(800px 400px at 12% 15%, rgba(0,224,255,0.06), transparent),
+      radial-gradient(700px 320px at 88% 78%, rgba(138,43,226,0.05), transparent);
+    animation: bgFloat 22s ease-in-out infinite alternate;
+    opacity: 0.98;
+  }
+  @keyframes bgFloat {
+    0% { transform: translateY(0) scale(1); filter: hue-rotate(0deg); }
+    50% { transform: translateY(-16px) scale(1.02); filter: hue-rotate(8deg); }
+    100% { transform: translateY(0) scale(1); filter: hue-rotate(0deg); }
+  }
+
+  /* App shell */
+  .shell {
+    width:100%;
+    max-width:1160px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    align-items:stretch;
+    margin-bottom:30px;
+  }
+
+  /* Header */
+  .header {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:12px;
+  }
+  .header-inner {
+    width:100%;
+    max-width:1100px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:12px 16px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02));
+    border: 1px solid rgba(255,255,255,0.02);
+    box-shadow: var(--shadow-1);
+  }
+  .brand {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo {
+    width:56px;height:56px;border-radius:12px;
+    background: linear-gradient(135deg,var(--accent-cyan),var(--accent-purple));
+    display:flex;align-items:center;justify-content:center;font-weight:900;color:#06121a;font-size:22px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+  }
+  .titles { display:flex;flex-direction:column }
+  .title-big { font-weight:800; font-size:16px; color:#eef6ff; letter-spacing:0.4px }
+  .title-small { font-weight:600; font-size:12px; color:rgba(255,255,255,0.72); margin-top:3px }
+
+  /* Main grid (mobile-first single column) */
+  .main-grid {
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:12px;
+    align-items:start;
+  }
+
+  /* Card base */
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    border-radius: var(--card-radius);
+    border: 1px solid rgba(255,255,255,0.02);
+    box-shadow: var(--shadow-1);
+    overflow:hidden;
+  }
+  .card-inner { padding:14px }
+
+  /* Left card: stats grid */
+  .left-card .stats-grid {
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .stat-item {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px;
+    border-radius:10px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.015), rgba(0,0,0,0.02));
+    border: 1px solid rgba(255,255,255,0.015);
+  }
+  .stat-icon {
+    width:46px;height:46px;border-radius:10px;
+    background: linear-gradient(135deg,var(--accent-cyan),var(--accent-purple));
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#06121a;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.36);
+  }
+  .stat-label { font-size:12px;color:rgba(255,255,255,0.78); font-weight:700 }
+  .stat-value { font-size:18px;font-weight:900;color:var(--highlight) }
+
+  /* controls row */
+  .controls-row {
+    display:flex;
+    gap:10px;
+    margin:12px 0;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .btn {
+    padding:10px 14px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    font-weight:800;
+    color:white;
+    font-size:14px;
+  }
+  .btn.primary { background: linear-gradient(90deg,var(--accent-cyan),var(--accent-orange)); box-shadow: 0 12px 30px rgba(0,0,0,0.45) }
+  .btn.secondary { background: transparent; border:1px solid rgba(255,255,255,0.03); color:var(--muted) }
+  .btn.ghost { background: transparent; border:1px dashed rgba(255,255,255,0.03); color:var(--muted) }
+
+  .btn.pulse { animation: pulse 1.6s infinite; box-shadow: 0 20px 60px rgba(255,106,0,0.06), 0 12px 30px rgba(138,43,226,0.06); }
+  @keyframes pulse { 0%{ transform:scale(1)} 50%{ transform:scale(1.03)} 100%{ transform:scale(1)} }
+
+  /* mini chart area */
+  .chart-wrap {
+    margin-top:6px;
+    border-radius:10px;
+    overflow:hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02));
+    border: 1px solid rgba(255,255,255,0.02);
+    padding:8px;
+  }
+
+  /* Right card: map header + map box (350px) */
+  .map-header { margin-bottom:8px }
+  .map-title { font-weight:800; font-size:14px; color:#eef6ff }
+  .map-sub { font-size:12px; color:rgba(255,255,255,0.72) }
+
+  .map-box {
+    width:100%;
+    height:350px; /* medium height as requested */
+    border-radius:10px;
+    overflow:hidden;
+    background:#071026;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  /* bottom row */
+  .bottom-row {
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    justify-content:space-between;
+    margin-top:8px;
+  }
+  .mini-stats { display:flex; flex-direction:column; gap:8px; }
+  .mini-line { background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02)); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.02); font-weight:700; color:var(--muted) }
+  .export-wrap { display:flex; align-items:center; gap:8px }
+
+  /* footer */
+  .footer { margin-top:12px; text-align:center; padding:12px; font-weight:800; color:var(--muted); border-top:1px solid rgba(255,255,255,0.02) }
+  .signature { margin-left:6px; background: linear-gradient(90deg,var(--accent-cyan),var(--accent-orange)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900 }
+
+  /* responsiveness: larger screens 2-column layout */
+  @media(min-width:980px) {
+    .main-grid { grid-template-columns: 420px 1fr; gap:16px; align-items:start; }
+    .right-card .map-box { height:100%; min-height:420px }
+    .bottom-row { margin-top:0 }
+  }
+
+  /* small helpers */
+  .center { display:flex;align-items:center;justify-content:center }
+  .muted { color: rgba(255,255,255,0.75) }
+
+  /* subtle entrance */
+  .fade { animation: fadeIn 0.9s ease both; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px) } to { opacity:1; transform: translateY(0) } }
+
+  /* small device tweaks */
+  @media(max-width:420px) {
+    .logo { width:48px;height:48px;font-size:18px }
+    .title-big { font-size:14px }
+    .title-small { font-size:11px }
+    .stat-value { font-size:16px }
+  }
+  </style>
+</head>
+
+<body>
+  <div class="bg-anim" aria-hidden="true"></div>
+
+  <div class="shell" role="application" id="appShell">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="logo">A</div>
+          <div class="titles">
+            <div class="title-big">FITNESS TRACKER BY ANIKET</div>
+            <div class="title-small">Real-time Steps · GPS · Live Chart</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main-grid">
+
+      <!-- LEFT CARD -->
+      <section class="card left-card fade" aria-label="Stats and controls">
+        <div class="card-inner">
+
+          <!-- stats grid -->
+          <div class="stats-grid" role="group" aria-label="Live stats">
+            <div class="stat-item" id="statSteps">
+              <div class="stat-icon">👣</div>
+              <div>
+                <div class="stat-label">Steps</div>
+                <div class="stat-value" id="steps">0</div>
+              </div>
+            </div>
+
+            <div class="stat-item" id="statDistance">
+              <div class="stat-icon">📏</div>
+              <div>
+                <div class="stat-label">Distance</div>
+                <div class="stat-value" id="distance">0.00 km</div>
+              </div>
+            </div>
+
+            <div class="stat-item" id="statSpeed">
+              <div class="stat-icon">⚡</div>
+              <div>
+                <div class="stat-label">Speed</div>
+                <div class="stat-value" id="speed">0.00 m/s</div>
+              </div>
+            </div>
+
+            <div class="stat-item" id="statTime">
+              <div class="stat-icon">⏱️</div>
+              <div>
+                <div class="stat-label">Time</div>
+                <div class="stat-value" id="time">00:00:00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- controls -->
+          <div class="controls-row" role="toolbar" aria-label="Controls">
+            <button id="startBtn" class="btn primary" aria-pressed="false">Start Tracking</button>
+            <button id="pauseBtn" class="btn secondary">Pause</button>
+            <button id="resetBtn" class="btn ghost">Reset</button>
+          </div>
+
+          <!-- mini chart -->
+          <div class="chart-wrap">
+            <canvas id="miniChart" style="width:100%;height:120px"></canvas>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT CARD (Map inside card) -->
+      <aside class="card right-card fade" aria-label="Map card">
+        <div class="card-inner">
+          <div class="map-header">
+            <div class="map-title">Live Route</div>
+            <div class="map-sub">Auto centers to your location</div>
+          </div>
+          <div id="map" class="map-box" role="application" aria-label="Map"></div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- bottom row (mini stats + export) -->
+    <div class="bottom-row">
+      <div class="mini-stats">
+        <div class="mini-line">Latest speed: <strong id="miniSpeed">0.00</strong> m/s</div>
+        <div class="mini-line">Est. steps: <strong id="miniSteps">0</strong></div>
+      </div>
+      <div class="export-wrap">
+        <button id="exportBtn" class="btn secondary">Export CSV</button>
+      </div>
+    </div>
+
+    <!-- footer -->
+    <footer class="footer">© 2025 • Made by <span class="signature">Aniket Chaudhary</span> 💪</footer>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+  /* =================================================
+     FULL JS: map, motion steps, GPS tracking, timer,
+     chart, export, responsive handling, iOS permission
+     ================================================= */
+
+  // STATE
+  let isTracking = false;
+  let isPaused = false;
+  let stepCount = 0;
+  let prevMagnitude = 0;
+  let watchId = null;
+  let path = []; // array of {lat, lng, ts, speed}
+  let totalDistance = 0; // in km
+  let startTime = null;
+  let elapsedBeforePause = 0;
+  let timerInterval = null;
+  let map = null;
+  let marker = null;
+  let polyline = null;
+
+  // DOM REFS
+  const startBtn = document.getElementById('startBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const exportBtn = document.getElementById('exportBtn');
+
+  const stepsEl = document.getElementById('steps');
+  const distEl = document.getElementById('distance');
+  const speedEl = document.getElementById('speed');
+  const timeEl = document.getElementById('time');
+
+  const miniSpeed = document.getElementById('miniSpeed');
+  const miniSteps = document.getElementById('miniSteps');
+
+  // CHART.JS mini chart
+  const miniCtx = document.getElementById('miniChart').getContext('2d');
+  const miniChart = new Chart(miniCtx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Speed (m/s)', data: [], borderColor: '#00e0ff', backgroundColor: 'rgba(0,224,255,0.08)', fill: true, tension: 0.3, yAxisID: 'y' },
+        { label: 'Distance (km)', data: [], borderColor: '#ff6a00', backgroundColor: 'rgba(255,106,0,0.06)', fill: true, tension: 0.3, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { display: false },
+        y: { position: 'left', ticks: { color: 'rgba(255,255,255,0.85)' } },
+        y1: { position: 'right', display: false }
+      },
+      elements: { point: { radius: 0 } }
+    }
+  });
+
+  // UTILS
+  function formatTimeSec(totalSeconds) {
+    const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSeconds % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = deg => deg * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function updateUI() {
+    stepsEl.textContent = stepCount;
+    distEl.textContent = totalDistance.toFixed(2) + ' km';
+    speedEl.textContent = path.length ? (path[path.length - 1].speed || 0).toFixed(2) + ' m/s' : '0.00 m/s';
+    const elapsed = (startTime ? Math.floor((Date.now() - startTime) / 1000) : 0) + elapsedBeforePause;
+    timeEl.textContent = formatTimeSec(elapsed);
+
+    miniSpeed.textContent = path.length ? (path[path.length - 1].speed || 0).toFixed(2) : '0.00';
+    miniSteps.textContent = stepCount;
+
+    if (isTracking && !isPaused) {
+      startBtn.classList.add('pulse');
+      document.getElementById('statSteps')?.classList?.add('glow');
+      document.getElementById('statTime')?.classList?.add('glow');
+    } else {
+      startBtn.classList.remove('pulse');
+      document.getElementById('statSteps')?.classList?.remove('glow');
+      document.getElementById('statTime')?.classList?.remove('glow');
+    }
+  }
+
+  function pushMiniChart(spd, dist) {
+    const data = miniChart.data;
+    const label = new Date().toLocaleTimeString();
+    if (data.labels.length > 40) {
+      data.labels.shift();
+      data.datasets[0].data.shift();
+      data.datasets[1].data.shift();
+    }
+    data.labels.push(label);
+    data.datasets[0].data.push(Number(spd));
+    data.datasets[1].data.push(Number(dist));
+    miniChart.update();
+  }
+
+  // MOTION handler (DeviceMotion)
+  function handleMotion(e) {
+    if (!isTracking || isPaused) return;
+    const acc = e.accelerationIncludingGravity;
+    if (!acc) return;
+    const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+    const magnitude = Math.sqrt(x * x + y * y + z * z);
+
+    // threshold tuned for many mobiles — adjust if needed
+    if (magnitude - prevMagnitude > 2.8) {
+      stepCount++;
+    }
+    prevMagnitude = magnitude;
+    updateUI();
+  }
+
+  // GEO handler
+  function handlePosition(pos) {
+    if (!isTracking || isPaused) return;
+    const { latitude, longitude, speed } = pos.coords;
+    const ts = Date.now();
+    const spd = speed || 0;
+
+    if (path.length === 0) {
+      path.push({ lat: latitude, lng: longitude, ts, speed: spd });
+      if (!map) {
+        map = L.map('map', { zoomControl: true, attributionControl: false }).setView([latitude, longitude], 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+        marker = L.circleMarker([latitude, longitude], { radius: 7, color: '#00e0ff', fillColor: '#00e0ff', fillOpacity: 0.95 }).addTo(map);
+        polyline = L.polyline([[latitude, longitude]], { color: '#ff6a00', weight: 4 }).addTo(map);
+        setTimeout(() => map.invalidateSize(), 300);
+      } else {
+        marker.setLatLng([latitude, longitude]);
+        polyline.addLatLng([latitude, longitude]);
+        map.panTo([latitude, longitude]);
+      }
+    } else {
+      const last = path[path.length - 1];
+      const distKm = haversineKm(last.lat, last.lng, latitude, longitude);
+      // ignore jitter < ~2 meters
+      if (distKm > 0.002) {
+        totalDistance += distKm;
+        path.push({ lat: latitude, lng: longitude, ts, speed: spd });
+        if (polyline) polyline.addLatLng([latitude, longitude]);
+        if (marker) marker.setLatLng([latitude, longitude]);
+        if (map) map.panTo([latitude, longitude]);
+      } else {
+        // update speed-only
+        path.push({ lat: latitude, lng: longitude, ts, speed: spd });
+        if (marker) marker.setLatLng([latitude, longitude]);
+      }
+    }
+
+    // GPS fallback step estimate (approx 1312 steps per km)
+    const estSteps = Math.floor(totalDistance * 1312);
+    if (estSteps > stepCount) stepCount = estSteps;
+
+    updateUI();
+    pushMiniChart(spd.toFixed(2), totalDistance.toFixed(3));
+  }
+
+  // iOS motion permission helper
+  async function requestMotionPermission() {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      try {
+        const perm = await DeviceMotionEvent.requestPermission();
+        return perm === 'granted';
+      } catch (e) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // START tracking
+  async function startTracking() {
+    if (isTracking) return;
+    const motionOk = await requestMotionPermission();
+    // set state
+    isTracking = true;
+    isPaused = false;
+    startBtn.textContent = 'Stop Tracking';
+    startBtn.setAttribute('aria-pressed', 'true');
+
+    // reset if fresh
+    if (path.length === 0) {
+      stepCount = 0; totalDistance = 0; prevMagnitude = 0; elapsedBeforePause = 0;
+      miniChart.data.labels = []; miniChart.data.datasets.forEach(ds => ds.data = []); miniChart.update();
+    }
+
+    startTime = Date.now();
+    window.addEventListener('devicemotion', handleMotion);
+    if (navigator.geolocation) {
+      watchId = navigator.geolocation.watchPosition(handlePosition, (err) => {
+        console.warn('geo error', err);
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+    }
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(updateUI, 1000);
+    updateUI();
+  }
+
+  // STOP tracking
+  function stopTracking() {
+    if (!isTracking) return;
+    isTracking = false;
+    isPaused = false;
+    startBtn.textContent = 'Start Tracking';
+    startBtn.setAttribute('aria-pressed', 'false');
+
+    window.removeEventListener('devicemotion', handleMotion);
+    if (watchId && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+
+    clearInterval(timerInterval);
+    if (startTime) {
+      elapsedBeforePause += Math.floor((Date.now() - startTime) / 1000);
+      startTime = null;
+    }
+    updateUI();
+  }
+
+  // Toggle Pause/Resume
+  function togglePause() {
+    if (!isTracking) return;
+    if (!isPaused) {
+      isPaused = true;
+      pauseBtn.textContent = 'Resume';
+      window.removeEventListener('devicemotion', handleMotion);
+      if (watchId && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+      if (startTime) { elapsedBeforePause += Math.floor((Date.now() - startTime) / 1000); startTime = null; }
+    } else {
+      isPaused = false;
+      pauseBtn.textContent = 'Pause';
+      window.addEventListener('devicemotion', handleMotion);
+      if (navigator.geolocation) {
+        watchId = navigator.geolocation.watchPosition(handlePosition, (err) => console.warn(err), { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+      }
+      startTime = Date.now();
+    }
+    updateUI();
+  }
+
+  // Reset session
+  function resetSession() {
+    const ok = confirm('Reset session and clear recorded data?');
+    if (!ok) return;
+    stopTracking();
+    stepCount = 0; totalDistance = 0; path = []; prevMagnitude = 0; elapsedBeforePause = 0; startTime = null;
+    if (map) { map.remove(); map = null; marker = null; polyline = null; }
+    miniChart.data.labels = []; miniChart.data.datasets.forEach(ds => ds.data = []); miniChart.update();
+    updateUI();
+  }
+
+  // Export CSV
+  function exportCSV() {
+    if (path.length === 0) { alert('No data to export'); return; }
+    let csv = 'timestamp,lat,lng,speed_m_s\n';
+    path.forEach(p => { csv += `${new Date(p.ts).toISOString()},${p.lat},${p.lng},${p.speed}\n`; });
+    csv += '\n';
+    csv += `steps,${stepCount}\n`;
+    csv += `distance_km,${totalDistance.toFixed(3)}\n`;
+    const totalSeconds = elapsedBeforePause + (startTime ? Math.floor((Date.now() - startTime) / 1000) : 0);
+    csv += `time_seconds,${totalSeconds}\n`;
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `fitness_session_${new Date().toISOString().replace(/[:.]/g,'-')}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+  }
+
+  // WIRE UI
+  startBtn.addEventListener('click', () => {
+    if (!isTracking) startTracking(); else stopTracking();
+  });
+  pauseBtn.addEventListener('click', togglePause);
+  resetBtn.addEventListener('click', resetSession);
+  exportBtn.addEventListener('click', exportCSV);
+
+  // INIT UI
+  updateUI();
+
+  // Map size fix on resize/orientation
+  window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
+
+  console.log('FITNESS TRACKER BY ANIKET — script loaded. Open on mobile, click Start, allow Location & Motion permissions.');
+  </script>
+</body>
+</html>
